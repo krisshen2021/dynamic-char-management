@@ -1213,6 +1213,31 @@
     animation: fadeIn 0.3s ease-out;
 }
 
+/* 创建NPC对话框的特定样式 */
+.create-npc-dialog-overlay .confirm-dialog-futuristic {
+    max-width: 500px;
+}
+
+.create-npc-dialog-overlay .form-group {
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.create-npc-dialog-overlay .form-group label {
+    font-size: 14px;
+    color: rgba(200, 230, 255, 0.9);
+    font-weight: 500;
+}
+
+.create-npc-dialog-overlay .simple-text-input,
+.create-npc-dialog-overlay .simple-select-dropdown,
+.create-npc-dialog-overlay .description-edit-textarea {
+    width: 100% !important;
+    max-width: none !important;
+}
+
 .confirm-dialog-futuristic {
     background: linear-gradient(135deg,
         rgba(15, 15, 35, 0.95) 0%,
@@ -1299,6 +1324,32 @@
     background: linear-gradient(135deg, rgba(255, 100, 100, 0.4), rgba(255, 50, 50, 0.5));
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(255, 100, 100, 0.3);
+}
+
+/* 对话框加载浮层样式 */
+.dialog-loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 15, 35, 0.8);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 15px; /* 保持与父容器一致的圆角 */
+    color: #00ffc8;
+    text-shadow: 0 0 10px rgba(0, 255, 200, 0.5);
+    font-size: 1.1em;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.dialog-loading-overlay .dialog-spinner {
+    font-size: 2.5em;
+    margin-bottom: 15px;
 }
 
 @keyframes fadeIn {

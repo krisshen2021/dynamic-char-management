@@ -1,0 +1,168 @@
+<div id="dynamic-char-management-settings">
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b data-i18n="Dynamic Character Management">[Muffin] Dynamic Character Management</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div class="inline-drawer-content">
+            <div class="setting_item">
+                <div style="display:flex; align-items: center;">
+                <input id="dynamic-char-enabled" type="checkbox" />
+                <label style="display: inline;" for="dynamic-char-enabled" data-i18n="Enable Dynamic Character Management">Enable Dynamic
+                    Character Management</label>
+                </div>
+                <small class="description"
+                    data-i18n="Enables dynamic NPC creation via slash commands and regex patterns">Enables dynamic NPC
+                    creation via slash commands and regex patterns.</small>
+            </div>
+            <div data-i18n="New character generation settings" style="margin-top: 20px;">New character generation settings</div>
+            <small>controls the generation of new characters</small>
+            <div style="margin-top: 10px; background-color: #333; padding: 10px; border-radius: 8px;">
+            <div class="setting_item">
+                <label for="dynamic-char-npc-prompt" data-i18n="NPC Creation Prompt">NPC Creation Prompt</label>
+                <textarea id="dynamic-char-npc-prompt" class="text_pole textarea_compact" rows="6"
+                    data-i18n="[placeholder]Template for generating NPC data. Use &#123;&#123;name&#125;&#125;, &#123;&#123;belongs&#125;&#125;, &#123;&#123;role_type&#125;&#125;, &#123;&#123;description&#125;&#125;"
+                    placeholder="Template for generating NPC data. Use &#123;&#123;name&#125;&#125;, &#123;&#123;belongs&#125;&#125;, &#123;&#123;role_type&#125;&#125;, &#123;&#123;description&#125;&#125;"></textarea>
+                <details>
+                    <summary><small data-i18n="Default NPC creation prompt template.">Default NPC creation prompt
+                            template.</small></summary>
+                    <div class="code_block" style="position: relative;">
+                        <button type="button" class="btn-copy-template"
+                                title="复制默认模板到输入框"
+                                data-i18n="[title]Copy default template to input field"
+                                style="position: absolute; bottom: 8px; right: 8px; background: var(--SmartThemeEmColor); border: 1px solid var(--SmartThemeBorderColor); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; z-index: 10; transition: all 0.2s ease; color: var(--SmartThemeBodyColor);"
+                                id="copy-template-btn">
+                            <i class="fa-solid fa-copy"></i> 复制
+                        </button>
+                        <code id="default-template-source">$:update create a new NPC &#123;&#123;name&#125;&#125;, a &#123;&#123;role_type&#125;&#125;, who belongs to &#123;&#123;belongs&#125;&#125;&#123;&#123;#description&#125;&#125;, with additional context: &#123;&#123;description&#125;&#125;&#123;&#123;/description&#125;&#125;, output the generated NPC as following strict json format:
+```json
+{
+"name": "NPC name(English name for identification)",
+"profile": "Detail Profile of the NPC in Zh-cn language (include same contents and format as other NPC, IF there is no other npc to refer, THEN create the NPC's detail persona, personal profile, story and resume, dress code, facelooks(hair style, hair color, eye shape and color), figure features(body shape, breasts shape, waist shape, ass shape, legs shape) , oral speaking style, sex skills and preferences for the npc. merge into one whole text context)",
+"avatar_prompt": "the image prompt for describing the portrait(from side, look at viewer, upper body, etc) of the NPC",
+"tag": "&#123;&#123;belongs&#125;&#125;"
+}
+```
+Do not output any other words.</code>
+                    </div>
+                </details>
+            </div>
+            <div class="setting_item">
+                <label for="dynamic-char-regex" data-i18n="Detection Pattern">Detection Pattern</label>
+                <input id="dynamic-char-regex" class="text_pole" type="text"
+                    placeholder="\\[newnpc:name=([^;]+);\\s*belongs=([^;]+);\\s*role_type=([^;]+)(?:;\\s*description=([^\\]]+))?\\]">
+                <small class="description">
+                    <span data-i18n="Pattern">Pattern</span>:
+                    <code>[newnpc:name=Amanda; belongs=Kris; role_type=bodyguard; description=loyal and skilled]</code>
+                </small>
+            </div>
+            <div class="setting_item">
+                <label data-i18n="Avatar Generation Settings">Avatar Generation Settings</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                    <div>
+                        <label for="dynamic-char-avatar-generation-width" style="font-size: 12px;" data-i18n="Avatar Width (px)">Avatar Width (px)</label>
+                        <input id="dynamic-char-avatar-generation-width" class="text_pole" type="number" min="512" max="864" step="32" value="864">
+                    </div>
+                    <div>
+                        <label for="dynamic-char-avatar-generation-height" style="font-size: 12px;" data-i18n="Avatar Height (px)">Avatar Height (px)</label>
+                        <input id="dynamic-char-avatar-generation-height" class="text_pole" type="number" min="768" max="1280" step="32" value="1280">
+                    </div>
+                </div>
+                <small class="description">
+                    <span data-i18n="Avatar generation dimensions. Images will be automatically resized to these dimensions after generation to compensate for ComfyUI upscaling">Avatar generation dimensions. Images will be automatically resized to these dimensions after generation to compensate for ComfyUI upscaling</span>
+                </small>
+            </div>
+            <div class="setting_item">
+                <label for="dynamic-char-first-message" data-i18n="Default Greeting">Default Greeting</label>
+                <input id="dynamic-char-first-message" class="text_pole" type="text"
+                    data-i18n="[placeholder]*&#123;&#123;name&#125;&#125; appears before you*" placeholder="*&#123;&#123;name&#125;&#125; appears before you*">
+            </div>
+            </div>
+
+            <div data-i18n="Existing Character Avatar Regeneration" style="margin-top: 20px;">Existing Character Avatar Regeneration</div>
+            <small>controls the AI avatar generation for existing characters</small>
+            <div style="margin-top: 10px; background-color: #333; padding: 10px; border-radius: 8px;">
+            <div class="setting_item">
+                <label for="dynamic-char-existing-avatar-prompt" data-i18n="Existing Character Avatar Prompt">Existing Character Avatar Prompt</label>
+                <textarea id="dynamic-char-existing-avatar-prompt" class="text_pole textarea_compact" rows="6"
+                    data-i18n="[placeholder]Template for generating image prompts from existing character descriptions. Use &#123;&#123;name&#125;&#125; and &#123;&#123;description&#125;&#125;"
+                    placeholder="Template for generating image prompts from existing character descriptions. Use &#123;&#123;name&#125;&#125; and &#123;&#123;description&#125;&#125;"></textarea>
+                <details>
+                    <summary><small data-i18n="Default existing character avatar prompt template.">Default existing character avatar prompt template.</small></summary>
+                    <div class="code_block" style="position: relative;">
+                        <button type="button" class="btn-copy-existing-template"
+                                title="复制默认模板到输入框"
+                                data-i18n="[title]Copy default template to input field"
+                                style="position: absolute; bottom: 8px; right: 8px; background: var(--SmartThemeEmColor); border: 1px solid var(--SmartThemeBorderColor); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; z-index: 10; transition: all 0.2s ease; color: var(--SmartThemeBodyColor);"
+                                id="copy-existing-template-btn">
+                            <i class="fa-solid fa-copy"></i> 复制
+                        </button>
+                        <code id="default-existing-template-source">$:photo analyze the character &#123;&#123;name&#125;&#125; based on their description and generate an image prompt for their portrait:
+
+Character Description:
+&#123;&#123;description&#125;&#125;
+
+Output only a detailed image prompt without any html tags for generating a portrait of this character, including their appearance, clothing style, pose, and artistic style. The prompt should be in English and suitable for AI image generation.
+
+Example format: "portrait of [character description], [appearance details], [clothing style], [pose and composition], [artistic style]"
+
+Do not output any other words, just the image prompt.</code>
+                    </div>
+                </details>
+            </div>
+            </div>
+
+            <div data-i18n="Character Universe Manager Settings" style="margin-top: 20px;">Character Universe Manager Settings</div>
+            <small>controls the character universe management interface and its behavior</small>
+            <div class="setting_item" style="margin-top: 10px; background-color: #333; padding: 10px; border-radius: 8px;">
+                <label data-i18n="Avatar Display Settings">Avatar Display Settings</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                    <div>
+                        <label for="dynamic-char-avatar-width" style="font-size: 12px;" data-i18n="Avatar Width (px)">Avatar Width (px)</label>
+                        <input id="dynamic-char-avatar-width" class="text_pole" type="number" min="80" max="200" value="120">
+                    </div>
+                    <div>
+                        <label for="dynamic-char-avatar-size" style="font-size: 12px;" data-i18n="Background Size">Background Size</label>
+                        <select id="dynamic-char-avatar-size" class="text_pole">
+                            <option value="cover">Cover</option>
+                            <option value="contain">Contain</option>
+                            <option value="fill">Fill</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label for="dynamic-char-avatar-position" style="font-size: 12px;" data-i18n="Background Position">Background Position</label>
+                    <select id="dynamic-char-avatar-position" class="text_pole">
+                        <option value="center">Center</option>
+                        <option value="top">Top</option>
+                        <option value="bottom">Bottom</option>
+                        <option value="left">Left</option>
+                        <option value="right">Right</option>
+                        <option value="top left">Top Left</option>
+                        <option value="top right">Top Right</option>
+                        <option value="bottom left">Bottom Left</option>
+                        <option value="bottom right">Bottom Right</option>
+                    </select>
+                </div>
+                <small class="description" data-i18n="Avatar display settings description">
+                    Adjust how character avatars are displayed in the character cards. Width controls the avatar area size, background size determines how the image fits the area, and background position controls the image alignment within the area.
+                </small>
+            </div>
+
+            <div class="setting_item">
+                <label data-i18n="Usage Examples">Usage Examples</label>
+                <small class="description">
+                    <br>
+                    <strong data-i18n="Character Universe Manager">Character Universe Manager</strong>:
+                    <code>/charuniverse</code><br>
+                    <strong data-i18n="Dynamic NPC Creation">Dynamic NPC Creation</strong>:
+                    <code>/newnpc name=Amanda belongs=Kris role_type=bodyguard description="loyal and skilled protector"</code><br>
+                    <strong data-i18n="Chat Trigger Pattern">Chat Trigger Pattern</strong>:
+                    <code>[newnpc:name=Amanda; belongs=Kris; role_type=bodyguard; description=loyal and skilled]</code><br>
+                    <strong data-i18n="Without Description">Without Description</strong>:
+                    <code>[newnpc:name=Amanda; belongs=Kris; role_type=bodyguard]</code>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>

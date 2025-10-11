@@ -3,7 +3,7 @@
 
 import { extension_settings } from '../../../extensions.js';
 import { getCharacters, converter, getRequestHeaders, characters, generateQuietPrompt } from '../../../../script.js';
-import { generateAvatar, downloadAvatar } from './index.js';
+import { generateAvatar, downloadAvatar, createNewNPC } from './index.js';
 
 export class CharacterUniverseManager {
     constructor(extensionName) {
@@ -654,7 +654,138 @@ export class CharacterUniverseManager {
     }
 
     showCreateNPCDialog() {
-        // TODO: 实现创建NPC对话框
+        // 防止重复创建
+        if (document.querySelector('.create-npc-dialog-overlay')) {
+            return;
+        }
+
+        // 创建对话框HTML
+        const dialogHTML = `
+            <div class="confirm-dialog-overlay create-npc-dialog-overlay">
+                <div class="confirm-dialog-futuristic">
+                    <div class="dialog-header">
+                        <h3 class="dialog-title">
+                            <i class="fa-solid fa-user-plus" style="margin-right: 10px;"></i>
+                            创建新角色
+                        </h3>
+                    </div>
+                    <div class="dialog-content" style="padding-top: 20px; padding-bottom: 20px;">
+                        <form id="create-npc-form">
+                            <div class="form-group">
+                                <label for="npc-name">角色名称</label>
+                                <input type="text" id="npc-name" class="simple-text-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="npc-role-type">角色类型</label>
+                                <input type="text" id="npc-role-type" class="simple-text-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="npc-belongs">归属</label>
+                                <select id="npc-belongs" class="simple-select-dropdown"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="npc-description">角色描述 (可选)</label>
+                                <textarea id="npc-description" class="description-edit-textarea" style="min-height: 80px;"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="dialog-actions">
+                        <button class="btn-dialog btn-cancel">取消</button>
+                        <button class="btn-dialog btn-confirm" id="btn-create-npc-submit">
+                            <i class="fa-solid fa-check"></i> 创建
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 添加到页面
+        const dialogElement = document.createElement('div');
+        dialogElement.innerHTML = dialogHTML;
+        document.body.appendChild(dialogElement);
+
+        // 填充归属下拉菜单
+        const belongsSelect = dialogElement.querySelector('#npc-belongs');
+        const options = this.getBelongsOptions();
+        options.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option.value;
+            optionElement.textContent = option.label;
+            belongsSelect.appendChild(optionElement);
+        });
+
+        // 添加一些内联样式以覆盖通用样式
+        dialogElement.querySelectorAll('.form-group').forEach(group => {
+            group.style.marginBottom = '15px';
+            group.style.display = 'flex';
+            group.style.flexDirection = 'column';
+            group.style.gap = '5px';
+        });
+        dialogElement.querySelector('label').style.fontSize = '14px';
+        dialogElement.querySelector('label').style.color = 'rgba(200, 230, 255, 0.9)';
+
+
+        // 绑定事件
+        const overlay = dialogElement.querySelector('.create-npc-dialog-overlay');
+        const cancelBtn = dialogElement.querySelector('.btn-cancel');
+        const createBtn = dialogElement.querySelector('#btn-create-npc-submit');
+        const form = dialogElement.querySelector('#create-npc-form');
+
+        const cleanup = () => {
+            document.body.removeChild(dialogElement);
+        };
+
+        cancelBtn.addEventListener('click', cleanup);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                cleanup();
+            }
+        });
+
+        createBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const name = form.querySelector('#npc-name').value.trim();
+            const roleType = form.querySelector('#npc-role-type').value.trim();
+            const belongs = form.querySelector('#npc-belongs').value;
+            const description = form.querySelector('#npc-description').value.trim();
+
+            if (!name) {
+                toastr.error('角色名称不能为空');
+                return;
+            }
+
+            // 创建并显示加载浮层
+            const dialogContent = overlay.querySelector('.confirm-dialog-futuristic');
+            const loadingOverlay = document.createElement('div');
+            loadingOverlay.className = 'dialog-loading-overlay';
+            loadingOverlay.innerHTML = `
+                <div class="dialog-spinner">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                </div>
+                <p>正在创建中...</p>
+            `;
+            dialogContent.appendChild(loadingOverlay);
+
+            try {
+                // 调用核心创建函数
+                await createNewNPC(name, belongs, roleType, description);
+
+                // 成功后
+                toastr.success(`角色 ${name} 创建成功！`);
+                cleanup();
+
+                // 刷新角色列表
+                await this.loadCharacterData();
+                this.renderGridView();
+
+            } catch (error) {
+                console.error(`${this.extensionName}: 从UI创建NPC失败:`, error);
+                toastr.error(`创建失败: ${error.message}`);
+            } finally {
+                // 移除加载浮层
+                dialogContent.removeChild(loadingOverlay);
+            }
+        });
     }
 
     closeInterface() {

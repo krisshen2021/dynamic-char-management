@@ -907,4 +907,4 @@ jQuery(async () => {
 });
 
 // 导出函数供其他模块使用
-export { generateAvatar, downloadAvatar };
+export { generateAvatar, downloadAvatar, createNewNPC };
